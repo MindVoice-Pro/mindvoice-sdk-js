@@ -1,0 +1,174 @@
+{
+  "GET /v1/workspaces": [
+    "listWorkspaces",
+    "Возвращает пространства, доступные ключу Workspace."
+  ],
+  "GET /v1/workspaces/{workspace_id}/overview": [
+    "getWorkspaceOverview",
+    "Возвращает общие сведения о пространстве."
+  ],
+  "POST /v1/workspaces/{workspace_id}/recordings": [
+    "uploadRecording",
+    "Загружает аудиофайл в пространство."
+  ],
+  "GET /v1/workspaces/{workspace_id}/recordings": [
+    "listRecordings",
+    "Возвращает страницу аудиозаписей."
+  ],
+  "POST /v1/workspaces/{workspace_id}/recordings/import": [
+    "importRecording",
+    "Ставит импорт аудиозаписи по внешней ссылке в очередь."
+  ],
+  "POST /v1/workspaces/{workspace_id}/recordings/{recording_id}/import/retry": [
+    "retryRecordingImport",
+    "Ставит повторную попытку импорта аудиозаписи в очередь."
+  ],
+  "GET /v1/workspaces/{workspace_id}/recordings/{recording_id}": [
+    "getRecording",
+    "Возвращает аудиозапись по идентификатору."
+  ],
+  "PATCH /v1/workspaces/{workspace_id}/recordings/{recording_id}": [
+    "updateRecording",
+    "Изменяет пользовательские поля аудиозаписи по маске."
+  ],
+  "DELETE /v1/workspaces/{workspace_id}/recordings/{recording_id}": [
+    "deleteRecording",
+    "Удаляет аудиозапись."
+  ],
+  "POST /v1/workspaces/{workspace_id}/recordings/{recording_id}/annul": [
+    "annulRecording",
+    "Аннулирует аудиозапись."
+  ],
+  "GET /v1/workspaces/{workspace_id}/recordings/{recording_id}/download": [
+    "downloadRecording",
+    "Возвращает поток исходного аудио."
+  ],
+  "POST /v1/workspaces/{workspace_id}/recordings/{recording_id}/audio-analysis/retry": [
+    "retryRecordingAudioAnalysis",
+    "Ставит повторный технический анализ аудиофайла в очередь."
+  ],
+  "GET /v1/workspaces/{workspace_id}/transcription-scenarios": [
+    "listTranscriptionScenarios",
+    "Возвращает страницу сценариев транскрибации."
+  ],
+  "GET /v1/workspaces/{workspace_id}/transcription-scenarios/{scenario_id}": [
+    "getTranscriptionScenario",
+    "Возвращает сценарий транскрибации."
+  ],
+  "POST /v1/workspaces/{workspace_id}/transcription-scenarios/{scenario_id}/activation": [
+    "setTranscriptionScenarioActive",
+    "Устанавливает состояние активности сценария транскрибации."
+  ],
+  "POST /v1/workspaces/{workspace_id}/transcription-scenarios/{scenario_id}/executions": [
+    "startTranscriptionScenarioExecution",
+    "Запускает обработку записей по сценарию транскрибации."
+  ],
+  "GET /v1/workspaces/{workspace_id}/transcription-scenarios/{scenario_id}/executions": [
+    "listTranscriptionScenarioExecutions",
+    "Возвращает страницу запусков сценария транскрибации."
+  ],
+  "POST /v1/workspaces/{workspace_id}/recordings/{recording_id}/transcription-runs": [
+    "startTranscriptionRun",
+    "Запускает транскрибацию аудиозаписи."
+  ],
+  "GET /v1/workspaces/{workspace_id}/transcription-runs": [
+    "listTranscriptionRuns",
+    "Возвращает страницу запусков транскрибации."
+  ],
+  "GET /v1/workspaces/{workspace_id}/transcription-runs/{run_id}": [
+    "getTranscriptionRun",
+    "Возвращает запуск транскрибации по идентификатору."
+  ],
+  "GET /v1/workspaces/{workspace_id}/recordings/{recording_id}/transcript": [
+    "getRecordingTranscript",
+    "Возвращает текст расшифровки аудиозаписи."
+  ],
+  "GET /v1/workspaces/{workspace_id}/transcription-runs/{run_id}/transcript": [
+    "getTranscript",
+    "Возвращает текст расшифровки указанного запуска."
+  ],
+  "GET /v1/workspaces/{workspace_id}/transcription-runs/{run_id}/transcript/export": [
+    "exportTranscript",
+    "Возвращает поток файла с текстом расшифровки."
+  ],
+  "POST /v1/workspaces/{workspace_id}/transcription-runs/{run_id}/retry": [
+    "retryTranscriptionRun",
+    "Создаёт повторную попытку транскрибации."
+  ],
+  "POST /v1/workspaces/{workspace_id}/transcription-runs/{run_id}/cancel": [
+    "cancelTranscriptionRun",
+    "Отменяет запуск транскрибации."
+  ],
+  "POST /v1/workspaces/{workspace_id}/transcription-runs/{run_id}/annul": [
+    "annulTranscriptionRun",
+    "Аннулирует запуск транскрибации."
+  ],
+  "GET /v1/workspaces/{workspace_id}/analysis-criteria": [
+    "searchAnalysisCriteria",
+    "Ищет критерии анализа в пространстве."
+  ],
+  "GET /v1/workspaces/{workspace_id}/analysis-scenarios": [
+    "listAnalysisScenarios",
+    "Возвращает страницу сценариев анализа."
+  ],
+  "GET /v1/workspaces/{workspace_id}/analysis-scenarios/{scenario_id}": [
+    "getAnalysisScenario",
+    "Возвращает сценарий анализа."
+  ],
+  "POST /v1/workspaces/{workspace_id}/analysis-scenarios/{scenario_id}/activation": [
+    "setAnalysisScenarioActive",
+    "Устанавливает состояние активности сценария анализа."
+  ],
+  "POST /v1/workspaces/{workspace_id}/analysis-scenarios/{scenario_id}/executions": [
+    "startAnalysisScenarioExecution",
+    "Запускает обработку записей по сценарию анализа."
+  ],
+  "GET /v1/workspaces/{workspace_id}/analysis-scenarios/{scenario_id}/executions": [
+    "listAnalysisScenarioExecutions",
+    "Возвращает страницу запусков сценария анализа."
+  ],
+  "POST /v1/workspaces/{workspace_id}/recordings/{recording_id}/analysis-runs": [
+    "startAnalysisRun",
+    "Запускает анализ аудиозаписи."
+  ],
+  "GET /v1/workspaces/{workspace_id}/analysis-runs": [
+    "listAnalysisRuns",
+    "Возвращает страницу запусков анализа."
+  ],
+  "GET /v1/workspaces/{workspace_id}/analysis-runs/{run_id}": [
+    "getAnalysisRun",
+    "Возвращает подробности запуска анализа."
+  ],
+  "GET /v1/workspaces/{workspace_id}/analysis-results/{result_id}": [
+    "getAnalysisResult",
+    "Возвращает результат анализа по идентификатору результата."
+  ],
+  "POST /v1/workspaces/{workspace_id}/analysis-runs/{run_id}/retry": [
+    "retryAnalysisRun",
+    "Создаёт повторную попытку анализа."
+  ],
+  "POST /v1/workspaces/{workspace_id}/analysis-runs/{run_id}/annul": [
+    "annulAnalysisRun",
+    "Аннулирует запуск анализа."
+  ],
+  "POST /v1/workspaces/{workspace_id}/analysis-runs/{run_id}/cancel": [
+    "cancelAnalysisRun",
+    "Отменяет запуск анализа."
+  ],
+  "GET /v1/workspaces/{workspace_id}/recordings/{recording_id}/analysis-results/{analysis_run_id}": [
+    "getRecordingAnalysisResult",
+    "Возвращает результат указанного запуска для аудиозаписи."
+  ],
+  "GET /v1/workspaces/{workspace_id}/analysis-results": [
+    "listAnalysisResults",
+    "Возвращает страницу результатов анализа."
+  ],
+  "GET /v1/workspaces/{workspace_id}/analysis-criterion-templates": [
+    "listAnalysisCriterionTemplates",
+    "Возвращает каталог шаблонов критериев анализа."
+  ],
+  "GET /v1/workspaces/{workspace_id}/analysis-criterion-templates/{template_id}/versions/{version}": [
+    "getAnalysisCriterionTemplateVersion",
+    "Возвращает указанную редакцию шаблона критерия анализа."
+  ]
+}
