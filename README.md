@@ -6,17 +6,14 @@
 
 ## Установка
 
-Требуется **Node.js 22.17 или новее**. Чтобы установить SDK из этого репозитория, соберите npm-пакет.
+Требуется **Node.js 22.17 или новее**. Установите пакет в каталоге серверного приложения через npm или Yarn.
 
 ```bash
-npm ci
-npm pack
+npm install @mindvoice-pro/sdk
 ```
 
-В каталоге серверного приложения установите полученный архив.
-
 ```bash
-npm install /путь/к/mindvoice-pro-sdk-0.1.0.tgz
+yarn add @mindvoice-pro/sdk
 ```
 
 Пакет `@mindvoice-pro/sdk` поддерживает ESM и CommonJS. Объявления SDK поставляются вместе с пакетом. Для проекта на TypeScript используйте `@types/node` соответствующей версии Node.js. В CommonJS используйте `const { MindVoiceClient } = require("@mindvoice-pro/sdk")`.
