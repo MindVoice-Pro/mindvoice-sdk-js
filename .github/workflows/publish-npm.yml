@@ -1,0 +1,110 @@
+name: Публикация в npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Тег уже опубликованного GitHub Release
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  build:
+    name: Проверка и сборка пакета
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      dist-tag: ${{ steps.release.outputs.dist-tag }}
+    steps:
+      - name: Проверить GitHub Release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
+            echo 'Тег релиза должен иметь вид vX.Y.Z.'
+            exit 1
+          fi
+
+          # Публичный релиз определяет канал распространения npm.
+          status="$(gh release view --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease \
+            --jq 'if .isDraft then "draft" elif .isPrerelease then "next" else "latest" end' -- "$RELEASE_TAG")"
+          case "$status" in
+            next|latest) ;;
+            *)
+              echo 'Сначала опубликуйте GitHub Release.'
+              exit 1
+              ;;
+          esac
+          if [[ "${RELEASE_TAG%%+*}" == *-* ]]; then
+            status=next
+          fi
+          printf 'dist-tag=%s\n' "$status" >> "$GITHUB_OUTPUT"
+
+      - name: Получить исходники релиза
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'release' && github.sha || format('refs/tags/{0}', inputs.release_tag) }}
+          persist-credentials: false
+
+      - name: Настроить Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Проверить версию пакета и собрать архив
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+        run: |
+          # Связываем опубликованный GitHub Release с версией этого SDK.
+          version="$(node -p 'require("./package.json").version')"
+          package_name="$(node -p 'require("./package.json").name')"
+          if [[ "$RELEASE_TAG" != "v$version" || "$package_name" != '@mindvoice-pro/sdk' ]]; then
+            echo 'Имя пакета или его версия не совпадают с параметрами релиза.'
+            exit 1
+          fi
+          npm ci
+          npm test
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/mindvoice-pro-sdk-$version.tgz" "$RUNNER_TEMP/sdk.tgz"
+
+      - name: Передать проверенный архив
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/sdk.tgz
+          if-no-files-found: error
+
+  publish:
+    name: Публикация проверенного архива
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      - name: Настроить npm для Trusted Publishing
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Получить архив пакета
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}
+
+      - name: Опубликовать публичный пакет
+        env:
+          NPM_DIST_TAG: ${{ needs.build.outputs.dist-tag }}
+        run: npm publish "$RUNNER_TEMP/sdk.tgz" --access=public --tag="$NPM_DIST_TAG" --ignore-scripts

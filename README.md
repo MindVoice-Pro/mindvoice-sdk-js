@@ -213,3 +213,9 @@ npm test
 ```
 
 `npm run generate` загружает опубликованный OpenAPI в память и обновляет `src/schema.gen.ts` и `src/client.gen.ts`. Карта `scripts/operation-names.json` закрепляет имена методов по аналогии с Go SDK. При изменении опубликованного API проверьте изменения типов и маршрутов после генерации. Сборка и тесты используют сгенерированные файлы из репозитория. [Опубликованная спецификация OpenAPI](https://developer.mindvoice.pro/openapi.yaml)
+
+## Выпуск версии
+
+Обновите версию в `package.json` и `package-lock.json`, затем опубликуйте GitHub Release с тегом `v<версия>`, например `v0.2.0`. GitHub Actions проверяет соответствие тега версии пакета, запускает тесты и публикует собранный архив в npm. Стабильный выпуск получает npm-тег `latest`, предварительный выпуск получает `next`.
+
+Публикация использует npm Trusted Publishing для репозитория `MindVoice-Pro/mindvoice-sdk-js` и workflow `publish-npm.yml`. Для уже опубликованного GitHub Release можно запустить workflow вручную, указав его тег. [Workflow публикации](.github/workflows/publish-npm.yml) · [Настройки Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
