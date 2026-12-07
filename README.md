@@ -64,6 +64,7 @@ async function uploadMP3(client, workspaceId, path) {
   const { recording } = await client.uploadRecording(workspaceId, {
     file,
     filename: basename(path),
+    description: "Звонок по заявке клиента",
     metadata: { external_id: "call-123" },
   }, { signal: AbortSignal.timeout(120_000) });
   return recording.id;
@@ -77,10 +78,15 @@ async function uploadMP3(client, workspaceId, path) {
 ```js
 /** Ставит импорт по прямой ссылке в очередь и возвращает ID записи. */
 async function importAudio(client, workspaceId, url) {
-  const { recording } = await client.importRecording(workspaceId, { file: { url } });
+  const { recording } = await client.importRecording(workspaceId, {
+    file: { url },
+    description: "Звонок по заявке клиента",
+  });
   return recording.id;
 }
 ```
+
+Необязательное `description` принимает обычный текст или Markdown до 1 048 576 байт в UTF-8. Сохранённое значение доступно в `recording.description`. Чтобы выбрать записи из сценариев хранилища, передайте `{ query: { source: ["Scenario"] } }` в `listRecordings`.
 
 Сохраните `recording.id` и проверяйте `getRecording(workspaceId, recordingId)` с паузой между запросами. Статус `recording.processing.status === "completed"` означает, что подготовка аудио завершена. При `failed`, `download_failed` или `duplicate` проверьте карточку записи и состояние импорта.
 

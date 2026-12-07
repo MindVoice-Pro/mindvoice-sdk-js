@@ -47,7 +47,10 @@ test("маршрут, Bearer и фильтры передаются с сохр�
   const signal = AbortSignal.timeout(3_000);
   const page = await client.listRecordings("space%/1", {
     signal,
-    query: { offset: 0, status: ["queued", "done"], only_without_transcription: false, search: "a+b & в", channels: ["3+"] },
+    query: {
+      offset: 0, status: ["queued", "done"], only_without_transcription: false, search: "a+b & в", channels: ["3+"],
+      source: ["Scenario", "API"],
+    },
   });
   assert.equal(page.pagination.total_count, 0);
 
@@ -56,7 +59,7 @@ test("маршрут, Bearer и фильтры передаются с сохр�
   assert.equal(url.pathname, "/proxy/v1/workspaces/space%25%2F1/recordings");
   assert.deepEqual([...url.searchParams], [
     ["offset", "0"], ["status", "queued"], ["status", "done"],
-    ["only_without_transcription", "false"], ["search", "a+b & в"], ["channels", "3+"],
+    ["only_without_transcription", "false"], ["search", "a+b & в"], ["channels", "3+"], ["source", "Scenario"], ["source", "API"],
   ]);
   assert.equal(request.headers.get("authorization"), `Bearer ${apiKey}`);
   assert.equal(request.redirect, "manual");
@@ -65,7 +68,8 @@ test("маршрут, Bearer и фильтры передаются с сохр�
 });
 
 test("JSON-запрос сохраняет поля контракта и принимает ответ 202", async () => {
-  const body = { file: { url: "https://example.test/call.wav" }, metadata: { external_id: "a", nested: [null, false] } };
+  const description = "## Звонок\n- Обсудили доставку";
+  const body = { file: { url: "https://example.test/call.wav" }, description, metadata: { external_id: "a", nested: [null, false] } };
   const client = new MindVoiceClient(apiKey, {
     /** Проверяет JSON-запрос импорта и возвращает ответ о постановке в очередь. */
     async fetch(url, init) {
@@ -74,11 +78,11 @@ test("JSON-запрос сохраняет поля контракта и при
       assert.equal(request.method, "POST");
       assert.equal(request.headers.get("content-type"), "application/json");
       assert.deepEqual(await request.json(), body);
-      return Response.json({ recording: { id: "rec-1" } }, { status: 202 });
+      return Response.json({ recording: { id: "rec-1", description } }, { status: 202 });
     },
   });
 
-  assert.equal((await client.importRecording("ws-1", body)).recording.id, "rec-1");
+  assert.deepEqual((await client.importRecording("ws-1", body)).recording, { id: "rec-1", description });
 });
 
 test("HTTPError возвращает поля API и заголовки, а для других ответов сохраняет статус", async () => {

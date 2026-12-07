@@ -5,6 +5,7 @@ const workspaces: Promise<Models["WorkspaceList"]> = client.listWorkspaces();
 const upload: Promise<Models["RecordingItemResponse"]> = client.uploadRecording("ws-1", {
   file: new Blob(["audio"], { type: "audio/wav" }),
   filename: "recording.wav",
+  description: "Звонок по заявке клиента",
   checkDuplicates: false,
   metadata: { nested: [null, false, { text: "" }] },
 });
@@ -18,6 +19,11 @@ const download: Promise<FileResponse> = client.downloadRecording("ws-1", "rec-1"
 client.getAnalysisCriterionTemplateVersion("ws-1", "template-id", 1);
 const answer: Models["AnswerValue"] = { boolean_value: false };
 const textAnswer: Models["AnswerValue"] = { text_value: "" };
+const analysisQuestion: Models["AnalysisQuestionInput"] = { title: "Тема", type: "text", prompt: "Определи тему", enabled: false };
+const imported: Promise<Models["RecordingItemResponse"]> = client.importRecording("ws-1", {
+  file: { url: "https://example.test/recording.wav" },
+  description: "Звонок по заявке клиента",
+});
 // @ts-expect-error В ответе допускается только одно значение критерия.
 const invalidAnswer: Models["AnswerValue"] = { boolean_value: false, text_value: "" };
 // @ts-expect-error Для экспорта доступны форматы из OpenAPI.

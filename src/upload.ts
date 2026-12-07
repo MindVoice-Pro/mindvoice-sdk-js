@@ -13,6 +13,8 @@ export interface UploadRecordingInput {
   filename: string;
   /** MIME-тип аудио, например audio/mpeg. Для Blob можно использовать его type. */
   contentType?: string;
+  /** Описание записи в обычном тексте или Markdown. */
+  description?: UploadForm["description"];
   metadata?: UploadForm["metadata"];
   /** Время начала записи в формате RFC 3339 или объект Date. */
   recordedAt?: NonNullable<UploadForm["recorded_at"]> | Date;
@@ -22,7 +24,7 @@ export interface UploadRecordingInput {
 
 /** Кодирует поля multipart и передаёт аудио потоком. */
 export function recordingMultipart(input: UploadRecordingInput): MultipartPayload {
-  const { file, filename, metadata, recordedAt, retentionDays, checkDuplicates } = input;
+  const { file, filename, description, metadata, recordedAt, retentionDays, checkDuplicates } = input;
   if (!(file instanceof Blob || file instanceof Readable) || typeof filename !== "string" ||
       !filename.trim() || /[\u0000-\u001f\u007f]/u.test(filename)) {
     throw new TypeError("mindvoice: укажите файл и допустимое имя файла");
@@ -32,9 +34,10 @@ export function recordingMultipart(input: UploadRecordingInput): MultipartPayloa
     throw new TypeError("mindvoice: укажите допустимый MIME-тип файла");
   }
 
-  // Метаданные передаются как часть application/json без имени файла.
+  // Описание передаётся текстом, а метаданные — как часть application/json.
   const boundary = `mindvoice-${randomUUID()}`;
   const parts = [];
+  if (description !== undefined) parts.push(formField(boundary, "description", description));
   if (metadata !== undefined) parts.push(formField(boundary, "metadata", JSON.stringify(metadata), "application/json"));
   if (recordedAt !== undefined) {
     parts.push(formField(boundary, "recorded_at", recordedAt instanceof Date ? recordedAt.toISOString() : recordedAt));
