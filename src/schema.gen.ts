@@ -915,6 +915,12 @@ export interface components {
              */
             prompt: string;
             /**
+             * Enabled
+             * @description Участвует ли критерий в анализе этого сценария. При отсутствии поля критерий включён.
+             * @default true
+             */
+            enabled?: boolean;
+            /**
              * Required
              * @description Обязательность ответа.
              * @default true
@@ -967,7 +973,7 @@ export interface components {
             criterion_version: number;
             /**
              * Criterion Code
-             * @description Код критерия на момент сохранения конфигурации.
+             * @description Символьный код критерия. Для нового кода требуется от 1 до 64 символов: строчные a-z, цифры и _. Неизменённый код сохранённого критерия сверяется с его идентификатором.
              */
             criterion_code: string;
             /**
@@ -1022,6 +1028,12 @@ export interface components {
              */
             prompt: string;
             /**
+             * Enabled
+             * @description Участвует ли критерий в анализе этого сценария. При отсутствии поля критерий включён.
+             * @default true
+             */
+            enabled?: boolean;
+            /**
              * Required
              * @description Обязательность ответа.
              * @default true
@@ -1074,7 +1086,7 @@ export interface components {
             criterion_version?: number;
             /**
              * Criterion Code
-             * @description Код критерия на момент сохранения конфигурации.
+             * @description Символьный код критерия. Для нового кода требуется от 1 до 64 символов: строчные a-z, цифры и _. Неизменённый код сохранённого критерия сверяется с его идентификатором.
              */
             criterion_code?: string;
             /**
@@ -2241,7 +2253,7 @@ export interface components {
             criterion_version: number;
             /**
              * Criterion Code
-             * @description Код критерия на момент сохранения конфигурации.
+             * @description Символьный код критерия. Для нового кода требуется от 1 до 64 символов: строчные a-z, цифры и _. Неизменённый код сохранённого критерия сверяется с его идентификатором.
              */
             criterion_code: string;
             /**
@@ -2636,7 +2648,7 @@ export interface components {
         QuestionOption: {
             /**
              * Key
-             * @description Уникальный ключ варианта.
+             * @description Уникальный символьный код варианта. Для нового кода требуется от 1 до 64 символов: строчные a-z, цифры и _. Прежний код можно сохранить при использовании той же версии критерия.
              */
             key: string;
             /**
@@ -2690,7 +2702,7 @@ export interface components {
             status?: string[];
             /**
              * Source
-             * @description Источники загрузки.
+             * @description Источники загрузки. Scenario выбирает все сценарии хранилища.
              */
             source?: string[];
             /**
@@ -2774,6 +2786,11 @@ export interface components {
          *     }
          */
         RecordingImport: {
+            /**
+             * Description
+             * @description Описание записи. Максимум 1 048 576 байт в UTF-8.
+             */
+            description?: string;
             /** @description Ключи верхнего уровня metadata: от 1 до 64 символов, только строчные a-z, цифры 0-9 и _. Проверяется полная исходная строка без нормализации; цифра и _ допустимы в начале. Значения и ключи вложенных объектов этим правилом не ограничены. Неподходящий ключ возвращает 422 до сохранения и постановки задачи. */
             metadata?: components["schemas"]["JsonObject-Input"];
             /** @description Свойства файла */
@@ -2908,9 +2925,14 @@ export interface components {
             id: string;
             /**
              * Source
-             * @description Источник записи.
+             * @description Источник записи. Scenario обозначает импорт по сценарию хранилища.
              */
             source: string;
+            /**
+             * Description
+             * @description Описание записи. Максимум 1 048 576 байт в UTF-8.
+             */
+            description?: string;
             /** @description Пользовательские либо доменные метаданные; известный системный контракт не скрывается здесь. */
             metadata: components["schemas"]["JsonObject-Output"];
             /** @description Свойства файла */
@@ -4627,6 +4649,8 @@ export interface components {
              * @description Аудиофайл; бинарная часть multipart, для gRPC — bytes или поток.
              */
             file: string;
+            /** @description Описание записи. Максимум 1 048 576 байт в UTF-8. */
+            description?: string;
             /** @description Ключи верхнего уровня metadata: от 1 до 64 символов, только строчные a-z, цифры 0-9 и _. Проверяется полная исходная строка без нормализации; цифра и _ допустимы в начале. Значения и ключи вложенных объектов этим правилом не ограничены. Неподходящий ключ возвращает 422 до сохранения и постановки задачи. */
             metadata?: components["schemas"]["JsonObject"];
             /**

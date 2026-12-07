@@ -13,6 +13,7 @@ import { MindVoiceClient } from "@mindvoice-pro/sdk";
 const apiKey = "ws-sk-test";
 
 test("потоковая загрузка передаёт multipart, JSON-метаданные и явное false", { timeout: 6000 }, async () => {
+  const description = "## Звонок\n- Обсудили доставку";
   let releaseAudio;
   const firstChunkReceived = new Promise((resolve) => { releaseAudio = resolve; });
   let uploaded;
@@ -43,6 +44,7 @@ test("потоковая загрузка передаёт multipart, JSON-ме�
       file: Readable.from(audio()),
       filename: "звонок.mp3",
       contentType: "audio/mpeg",
+      description,
       recordedAt: new Date("2026-09-30T10:00:00Z"),
       retentionDays: 7,
       checkDuplicates: false,
@@ -59,6 +61,7 @@ test("потоковая загрузка передаёт multipart, JSON-ме�
     assert.equal(file.type, "audio/mpeg");
     assert.deepEqual(Buffer.from(await file.arrayBuffer()), Buffer.concat([Buffer.from("audio-start"), Buffer.from([0, 255, 10, 42])]));
     assert.deepEqual(JSON.parse(form.get("metadata")), { external_id: "call-123", nested: { value: null } });
+    assert.equal(form.get("description"), description);
     assert.equal(form.get("check_duplicates"), "false");
     assert.equal(form.get("recorded_at"), "2026-09-30T10:00:00.000Z");
     assert.equal(form.get("retention_days"), "7");
