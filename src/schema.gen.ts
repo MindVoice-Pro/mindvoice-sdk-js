@@ -3857,6 +3857,12 @@ export interface components {
             statistics?: components["schemas"]["TranscriptionRunItemStatistics"];
             /** @description Финансовые сведения */
             billing: components["schemas"]["TranscriptionRunItemBilling"];
+            /**
+             * Result Reason
+             * @description Причина завершения без текста. No speech означает отсутствие обнаруженной речи.
+             * @constant
+             */
+            result_reason?: "no_speech";
         };
         /**
          * TranscriptionRunItemBilling
@@ -4304,6 +4310,14 @@ export interface components {
             audit: components["schemas"]["TranscriptionScenarioItemAudit"];
             /** @description Сводные показатели */
             statistics: components["schemas"]["TranscriptionScenarioItemStatistics"];
+            /**
+             * Trim Non Speech
+             * @description Сокращать участки без речи перед отправкой в STT.
+             * @default false
+             */
+            trim_non_speech?: boolean;
+            /** @description Параметры детектора и вырезания промежутков. Пропущенные поля получают значения по умолчанию. */
+            vad_settings?: components["schemas"]["VADSettings"];
         };
         /**
          * TranscriptionScenarioItemAudit
@@ -4436,6 +4450,71 @@ export interface components {
          * @example 8421120
          */
         UInt64Value: string;
+        /**
+         * VADSettings
+         * @description Настройки поиска речи и сокращения пауз перед транскрибацией.
+         */
+        VADSettings: {
+            /**
+             * Threshold
+             * @description Вероятность, с которой Silero отмечает начало речи.
+             * @default 0.5
+             */
+            threshold?: number;
+            /**
+             * Neg Threshold
+             * @description Порог окончания речи. Null вычисляет его автоматически из threshold.
+             */
+            neg_threshold?: number | null;
+            /**
+             * Sampling Rate
+             * @description Частота анализа в герцах.
+             * @default 16000
+             * @enum {integer}
+             */
+            sampling_rate?: 8000 | 16000;
+            /**
+             * Min Speech Duration Ms
+             * @description Минимальная длительность речевого участка в миллисекундах.
+             * @default 150
+             */
+            min_speech_duration_ms?: number;
+            /**
+             * Min Silence Duration Ms
+             * @description Длительность паузы для завершения речевого участка в миллисекундах.
+             * @default 100
+             */
+            min_silence_duration_ms?: number;
+            /**
+             * Speech Pad Ms
+             * @description Запас аудио с каждой стороны речи в миллисекундах.
+             * @default 250
+             */
+            speech_pad_ms?: number;
+            /**
+             * Max Speech Duration S
+             * @description Предельная длительность речевого участка в секундах. Null снимает ограничение.
+             */
+            max_speech_duration_s?: number | null;
+            /**
+             * Min Silence At Max Speech
+             * @description Минимальная пауза для разбиения длинного участка в миллисекундах.
+             * @default 98
+             */
+            min_silence_at_max_speech?: number;
+            /**
+             * Use Max Poss Sil At Max Speech
+             * @description Выбирать самую длинную подходящую паузу при разбиении.
+             * @default true
+             */
+            use_max_poss_sil_at_max_speech?: boolean;
+            /**
+             * Min Trim Gap Ms
+             * @description Минимальная длина вырезаемого промежутка в миллисекундах.
+             * @default 1500
+             */
+            min_trim_gap_ms?: number;
+        };
         /**
          * WorkspaceBalance
          * @description Типизированное сообщение WorkspaceBalance.
