@@ -4488,7 +4488,7 @@ export interface components {
             /**
              * Speech Pad Ms
              * @description Запас аудио с каждой стороны речи в миллисекундах.
-             * @default 250
+             * @default 500
              */
             speech_pad_ms?: number;
             /**
