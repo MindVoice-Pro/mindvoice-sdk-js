@@ -4553,6 +4553,11 @@ export interface components {
              */
             description?: string;
             /**
+             * Avatar Url
+             * @description Версионный путь к аватару рабочего пространства с проверкой доступа.
+             */
+            avatar_url?: string;
+            /**
              * Subscriber Id
              * @description Идентификатор финансовой организации (абонента).
              */
