@@ -1269,6 +1269,16 @@ export interface components {
             result: components["schemas"]["AnalysisRunDetailResult"];
             /** @description Сводные показатели */
             statistics: components["schemas"]["AnalysisRunDetailStatistics"];
+            /**
+             * Participants
+             * @description Участники из снимка анализа; отсутствуют у старых запусков и в списках.
+             */
+            participants?: components["schemas"]["TranscriptParticipant"][];
+            /**
+             * Participant Identities
+             * @description Личности из снимка метаданных независимо от физической привязки; отсутствуют в списках.
+             */
+            participant_identities?: components["schemas"]["TranscriptParticipantIdentity"][];
         };
         /**
          * AnalysisRunDetailBilling
@@ -1279,15 +1289,15 @@ export interface components {
             token_usage: components["schemas"]["TokenUsage"];
             /**
              * Cost
-             * @description Полная сохранённая стоимость анализа в рублях до скидок и грантов.
+             * @description Полная сохранённая стоимость анализа в рублях до скидок и грантов. Поле доступно владельцам и администраторам Workspace, а также API-ключам.
              */
-            cost: string;
+            cost?: string;
             /**
              * Estimated Cost
              * @description Предварительная точная оценка стоимости.
              */
             estimated_cost?: string;
-            token_cost: components["schemas"]["TokenCostBreakdown"];
+            token_cost?: components["schemas"]["TokenCostBreakdown"];
         };
         /**
          * AnalysisRunDetailError
@@ -1550,9 +1560,9 @@ export interface components {
             token_usage: components["schemas"]["TokenUsage"];
             /**
              * Cost
-             * @description Полная сохранённая стоимость анализа в рублях до скидок и грантов.
+             * @description Полная сохранённая стоимость анализа в рублях до скидок и грантов. Поле доступно владельцам и администраторам Workspace, а также API-ключам.
              */
-            cost: string;
+            cost?: string;
             /**
              * Estimated Cost
              * @description Предварительная точная оценка стоимости.
@@ -1910,13 +1920,18 @@ export interface components {
              */
             pre_prompt?: string;
             /**
+             * Include Recording Description
+             * @description Передавать описание исходной записи как дополнительный контекст анализа и общей сводки.
+             */
+            include_recording_description: boolean;
+            /**
              * Questions
              * @description Критерии с уникальными ключами.
              */
             questions: components["schemas"]["AnalysisQuestion"][];
-            /** @description Настройки выбранной LLM-модели. Таймаут не является настройкой сценария: STT всегда 600 секунд, LLM всегда 120 секунд; timeout_seconds и прежние алиасы запрещены. */
+            /** @description Настройки выбранной LLM-модели. Таймаут не является настройкой сценария: STT всегда 1200 секунд, LLM всегда 120 секунд; timeout_seconds и прежние алиасы запрещены. */
             model_settings: components["schemas"]["ModelSettings"];
-            /** @description Дополнительные настройки выбранного провайдера. Таймаут не является настройкой сценария: STT всегда 600 секунд, LLM всегда 120 секунд; timeout_seconds и прежние алиасы запрещены. */
+            /** @description Дополнительные настройки выбранного провайдера. Таймаут не является настройкой сценария: STT всегда 1200 секунд, LLM всегда 120 секунд; timeout_seconds и прежние алиасы запрещены. */
             advanced_settings: components["schemas"]["ProviderOptions"];
             /**
              * Criterion Groups
@@ -1991,7 +2006,7 @@ export interface components {
              * @description Инструкция резюме.
              */
             prompt?: string;
-            /** @description Независимые параметры сэмплирования сводки; отсутствие в старом сценарии сохраняет наследование анализа. Таймаут не является настройкой сценария: STT всегда 600 секунд, LLM всегда 120 секунд; timeout_seconds и прежние алиасы запрещены. */
+            /** @description Независимые параметры сэмплирования сводки; отсутствие в старом сценарии сохраняет наследование анализа. Таймаут не является настройкой сценария: STT всегда 1200 секунд, LLM всегда 120 секунд; timeout_seconds и прежние алиасы запрещены. */
             model_settings?: components["schemas"]["AnalysisSummaryModelSettings"];
         };
         /**
@@ -2421,6 +2436,20 @@ export interface components {
             sample_format?: "integer" | "float";
         };
         /**
+         * AudioOptimization
+         * @description Длительности и доля исключённых участков по завершённым запускам.
+         */
+        AudioOptimization: {
+            /** Original Duration Seconds */
+            original_duration_seconds: number;
+            /** Processed Duration Seconds */
+            processed_duration_seconds: number;
+            /** Removed Duration Seconds */
+            removed_duration_seconds: number;
+            /** Removed Percent */
+            removed_percent: number;
+        };
+        /**
          * AudioQuality
          * @description Типизированное сообщение AudioQuality.
          */
@@ -2791,7 +2820,7 @@ export interface components {
              * @description Описание записи. Максимум 1 048 576 байт в UTF-8.
              */
             description?: string;
-            /** @description Ключи верхнего уровня metadata: от 1 до 64 символов, только строчные a-z, цифры 0-9 и _. Проверяется полная исходная строка без нормализации; цифра и _ допустимы в начале. Значения и ключи вложенных объектов этим правилом не ограничены. Неподходящий ключ возвращает 422 до сохранения и постановки задачи. */
+            /** @description Ключи верхнего уровня metadata: от 1 до 64 символов, только строчные a-z, цифры 0-9 и _. Проверяется полная исходная строка без нормализации; цифра и _ допустимы в начале. Значения и ключи вложенных объектов этим правилом не ограничены. Неподходящий ключ возвращает 422 до сохранения и постановки задачи. Значения новых полей и измененные значения проверяются по типу, настроенному администратором Workspace. text (также необъявленное поле): любое JSON-значение; строка верхнего уровня максимум 8192 Unicode-символов, включая пробелы, переносы строк и табуляцию. integer: JSON-целое число; number и currency: конечное JSON-число (целое или дробное); отрицательные числа допустимы. boolean: только true или false. date: строка даты или даты и времени ISO 8601, часовой пояс необязателен. url: абсолютный HTTP(S) URL с именем хоста, без пробельных символов. employee_name и participant_name: непустая строка. employee_id и participant_id: непустая строка или целое число, в том числе отрицательное. Для типов кроме text значение null недопустимо; преобразование строк в числа/boolean не выполняется. Ошибка типа: 422 validation_error с error.details.field (символьный код) и field_type; ошибка длины text: 422 с error.details.field, code и max_length=8192. Значение в ошибку не передается. Если поле удаляется из каталога, запрос с этим кодом получает 409 до завершения удаления. */
             metadata?: components["schemas"]["JsonObject-Input"];
             /** @description Свойства файла */
             file: components["schemas"]["RecordingImportFile"];
@@ -3274,7 +3303,7 @@ export interface components {
          *     }
          */
         RecordingUpdate: {
-            /** @description Ключи верхнего уровня metadata: от 1 до 64 символов, только строчные a-z, цифры 0-9 и _. Проверяется полная исходная строка без нормализации; цифра и _ допустимы в начале. Значения и ключи вложенных объектов этим правилом не ограничены. Прежний неподходящий ключ можно удалить или передать с неизменным JSON-значением; изменение его значения и добавление новых неподходящих ключей возвращают 422. Чтение и фильтрация прежних ключей сохраняются. */
+            /** @description Ключи верхнего уровня metadata: от 1 до 64 символов, только строчные a-z, цифры 0-9 и _. Проверяется полная исходная строка без нормализации; цифра и _ допустимы в начале. Значения и ключи вложенных объектов этим правилом не ограничены. Прежний неподходящий ключ можно удалить или передать с неизменным JSON-значением; изменение его значения и добавление новых неподходящих ключей возвращают 422. Чтение и фильтрация прежних ключей сохраняются. Значения новых полей и измененные значения проверяются по типу, настроенному администратором Workspace. text (также необъявленное поле): любое JSON-значение; строка верхнего уровня максимум 8192 Unicode-символов, включая пробелы, переносы строк и табуляцию. integer: JSON-целое число; number и currency: конечное JSON-число (целое или дробное); отрицательные числа допустимы. boolean: только true или false. date: строка даты или даты и времени ISO 8601, часовой пояс необязателен. url: абсолютный HTTP(S) URL с именем хоста, без пробельных символов. employee_name и participant_name: непустая строка. employee_id и participant_id: непустая строка или целое число, в том числе отрицательное. Для типов кроме text значение null недопустимо; преобразование строк в числа/boolean не выполняется. Ошибка типа: 422 validation_error с error.details.field (символьный код) и field_type; ошибка длины text: 422 с error.details.field, code и max_length=8192. Значение в ошибку не передается. Если поле удаляется из каталога, запрос с этим кодом получает 409 до завершения удаления. PATCH заменяет весь объект metadata; неизмененные исторические значения, в том числе не соответствующие типу или превышающие лимит, можно сохранить либо удалить. */
             metadata?: components["schemas"]["JsonObject-Input"];
             /** @description Свойства файла */
             file?: components["schemas"]["RecordingUpdateFile"];
@@ -3525,6 +3554,23 @@ export interface components {
              * @default false
              */
             has_diarization?: boolean;
+            /**
+             * Show Speakers
+             * @description Отображать подписи дикторов в тексте и плеере.
+             * @default false
+             */
+            show_speakers?: boolean;
+            /**
+             * Participants
+             * @description Участники, достоверно связанные с физическими аудиоканалами.
+             * @default []
+             */
+            participants?: components["schemas"]["TranscriptParticipant"][];
+            /**
+             * Participant Identities
+             * @description Имена и ID из метаданных независимо от каналов.
+             */
+            participant_identities?: components["schemas"]["TranscriptParticipantIdentity"][];
         };
         /**
          * TranscriptItem
@@ -3685,6 +3731,101 @@ export interface components {
         TranscriptItemResponse: {
             /** @description Типизированное представление ресурса. */
             transcript: components["schemas"]["TranscriptItem"];
+        };
+        /**
+         * TranscriptParticipant
+         * @description Именованный участник аудиозаписи.
+         */
+        TranscriptParticipant: {
+            /**
+             * Speaker
+             * @description Техническая метка диктора, совпадающая с speaker_id сегментов.
+             */
+            speaker: string;
+            /**
+             * Channel
+             * @description Индекс физического стереоканала с нуля.
+             * @enum {integer}
+             */
+            channel: 0 | 1;
+            /**
+             * Role
+             * @description Роль участника согласно настройке рабочего пространства.
+             * @enum {string}
+             */
+            role: "employee" | "participant";
+            /**
+             * Name
+             * @description Имя участника из метаданных.
+             */
+            name?: string | null;
+            /**
+             * External Id
+             * @description Внешний идентификатор участника из метаданных.
+             */
+            external_id?: string | null;
+            /**
+             * Name Meta Key
+             * @description Символьный код поля с именем.
+             */
+            name_meta_key?: string | null;
+            /**
+             * Id Meta Key
+             * @description Символьный код поля с внешним идентификатором.
+             */
+            id_meta_key?: string | null;
+            /**
+             * Name Meta Value
+             * @description Исходное значение поля имени для точного фильтра.
+             */
+            name_meta_value?: string | null;
+            /**
+             * Id Meta Value
+             * @description Исходное значение поля идентификатора для точного фильтра.
+             */
+            id_meta_value?: string | null;
+        };
+        /**
+         * TranscriptParticipantIdentity
+         * @description Личность из метаданных записи независимо от физической привязки реплик.
+         */
+        TranscriptParticipantIdentity: {
+            /**
+             * Role
+             * @description Роль участника согласно настройке рабочего пространства.
+             * @enum {string}
+             */
+            role: "employee" | "participant";
+            /**
+             * Name
+             * @description Имя участника из метаданных.
+             */
+            name?: string | null;
+            /**
+             * External Id
+             * @description Внешний идентификатор участника из метаданных.
+             */
+            external_id?: string | null;
+            /**
+             * Name Meta Key
+             * @description Символьный код поля с именем.
+             */
+            name_meta_key?: string | null;
+            /**
+             * Id Meta Key
+             * @description Символьный код поля с внешним идентификатором.
+             */
+            id_meta_key?: string | null;
+            /**
+             * Name Meta Value
+             * @description Исходное значение поля имени для точного фильтра.
+             */
+            name_meta_value?: string | null;
+            /**
+             * Id Meta Value
+             * @description Исходное значение поля идентификатора для точного фильтра.
+             */
+            id_meta_value?: string | null;
         };
         /**
          * TranscriptSearchHit
@@ -3863,6 +4004,16 @@ export interface components {
              * @constant
              */
             result_reason?: "no_speech";
+            /** @description Длительности и доля исключённых участков по завершённым запускам. */
+            audio_optimization?: components["schemas"]["AudioOptimization"];
+            /**
+             * Trim Non Speech
+             * @description Удаление участков без речи было включено для этого запуска.
+             * @default false
+             */
+            trim_non_speech?: boolean;
+            /** @description Сохранённые параметры удаления участков без речи этого запуска; null, если они недоступны или удаление выключено. */
+            vad_settings?: components["schemas"]["VADSettings"] | null;
         };
         /**
          * TranscriptionRunItemBilling
@@ -3871,9 +4022,9 @@ export interface components {
         TranscriptionRunItemBilling: {
             /**
              * Cost
-             * @description Полная сохранённая стоимость STT в рублях до скидок и грантов, без отдельного LLM-резюме.
+             * @description Полная сохранённая стоимость STT в рублях до скидок и грантов, без отдельного LLM-резюме. Поле доступно владельцам и администраторам Workspace, а также API-ключам.
              */
-            cost: string;
+            cost?: string;
         };
         /**
          * TranscriptionRunItemError
@@ -4161,6 +4312,8 @@ export interface components {
             execution: components["schemas"]["TranscriptionScenarioExecutionItemExecution"];
             /** @description Сводные показатели */
             statistics: components["schemas"]["TranscriptionScenarioExecutionItemStatistics"];
+            /** @description Длительности и доля исключённых участков по завершённым запускам. */
+            audio_optimization?: components["schemas"]["AudioOptimization"];
         };
         /**
          * TranscriptionScenarioExecutionItemExecution
@@ -4318,6 +4471,8 @@ export interface components {
             trim_non_speech?: boolean;
             /** @description Параметры детектора и вырезания промежутков. Пропущенные поля получают значения по умолчанию. */
             vad_settings?: components["schemas"]["VADSettings"];
+            /** @description Длительности и доля исключённых участков по завершённым запускам. */
+            audio_optimization?: components["schemas"]["AudioOptimization"];
         };
         /**
          * TranscriptionScenarioItemAudit
@@ -4359,9 +4514,9 @@ export interface components {
              * @description Идентификатор STT-модели.
              */
             stt_model_id: string;
-            /** @description Настройки модели. Таймаут не является настройкой сценария: STT всегда 600 секунд, LLM всегда 120 секунд; timeout_seconds и прежние алиасы запрещены. */
+            /** @description Настройки модели. Таймаут не является настройкой сценария: STT всегда 1200 секунд, LLM всегда 120 секунд; timeout_seconds и прежние алиасы запрещены. */
             settings: components["schemas"]["RecognitionSettings"];
-            /** @description Дополнительные настройки выбранного провайдера. Таймаут не является настройкой сценария: STT всегда 600 секунд, LLM всегда 120 секунд; timeout_seconds и прежние алиасы запрещены. */
+            /** @description Дополнительные настройки выбранного провайдера. Таймаут не является настройкой сценария: STT всегда 1200 секунд, LLM всегда 120 секунд; timeout_seconds и прежние алиасы запрещены. */
             advanced_settings: components["schemas"]["ProviderOptions"];
         };
         /**
@@ -4410,9 +4565,9 @@ export interface components {
              * @description LLM-модель резюме.
              */
             llm_model_id?: string;
-            /** @description Настройки LLM резюме. Таймаут не является настройкой сценария: STT всегда 600 секунд, LLM всегда 120 секунд; timeout_seconds и прежние алиасы запрещены. */
+            /** @description Настройки LLM резюме. Таймаут не является настройкой сценария: STT всегда 1200 секунд, LLM всегда 120 секунд; timeout_seconds и прежние алиасы запрещены. */
             model_settings?: components["schemas"]["ModelSettings"];
-            /** @description Дополнительные настройки LLM резюме. Таймаут не является настройкой сценария: STT всегда 600 секунд, LLM всегда 120 секунд; timeout_seconds и прежние алиасы запрещены. */
+            /** @description Дополнительные настройки LLM резюме. Таймаут не является настройкой сценария: STT всегда 1200 секунд, LLM всегда 120 секунд; timeout_seconds и прежние алиасы запрещены. */
             advanced_settings?: components["schemas"]["ProviderOptions"];
         };
         /**
@@ -4566,6 +4721,11 @@ export interface components {
             access: components["schemas"]["WorkspaceItemAccess"];
             /** @description Сведения о создании и изменении */
             audit: components["schemas"]["WorkspaceItemAudit"];
+            /**
+             * Employee Channel
+             * @description Физический аудиоканал сотрудника: 0 — левый, 1 — правый.
+             */
+            employee_channel?: number;
         };
         /**
          * WorkspaceItemAccess
@@ -4735,7 +4895,7 @@ export interface components {
             file: string;
             /** @description Описание записи. Максимум 1 048 576 байт в UTF-8. */
             description?: string;
-            /** @description Ключи верхнего уровня metadata: от 1 до 64 символов, только строчные a-z, цифры 0-9 и _. Проверяется полная исходная строка без нормализации; цифра и _ допустимы в начале. Значения и ключи вложенных объектов этим правилом не ограничены. Неподходящий ключ возвращает 422 до сохранения и постановки задачи. */
+            /** @description Ключи верхнего уровня metadata: от 1 до 64 символов, только строчные a-z, цифры 0-9 и _. Проверяется полная исходная строка без нормализации; цифра и _ допустимы в начале. Значения и ключи вложенных объектов этим правилом не ограничены. Неподходящий ключ возвращает 422 до сохранения и постановки задачи. Значения новых полей и измененные значения проверяются по типу, настроенному администратором Workspace. text (также необъявленное поле): любое JSON-значение; строка верхнего уровня максимум 8192 Unicode-символов, включая пробелы, переносы строк и табуляцию. integer: JSON-целое число; number и currency: конечное JSON-число (целое или дробное); отрицательные числа допустимы. boolean: только true или false. date: строка даты или даты и времени ISO 8601, часовой пояс необязателен. url: абсолютный HTTP(S) URL с именем хоста, без пробельных символов. employee_name и participant_name: непустая строка. employee_id и participant_id: непустая строка или целое число, в том числе отрицательное. Для типов кроме text значение null недопустимо; преобразование строк в числа/boolean не выполняется. Ошибка типа: 422 validation_error с error.details.field (символьный код) и field_type; ошибка длины text: 422 с error.details.field, code и max_length=8192. Значение в ошибку не передается. Если поле удаляется из каталога, запрос с этим кодом получает 409 до завершения удаления. */
             metadata?: components["schemas"]["JsonObject"];
             /**
              * Format: int32
@@ -4980,6 +5140,8 @@ export interface operations {
                 channels?: ("1" | "2" | "3+" | "unknown")[];
                 /** @description Метрики без данных; повторяемый параметр. Исключает диапазон той же метрики. */
                 audio_missing?: ("average_loudness" | "peak" | "silence" | "bitrate")[];
+                /** @description Результат неаннулированного запуска транскрибации записи. no_speech — речь не обнаружена. */
+                transcription_status?: ("queued" | "processing" | "completed" | "no_speech" | "failed" | "cancelled")[];
                 /** @description Нижняя включительная граница количества транскрибаций. Отсутствие параметра снимает ограничение. */
                 transcriptions_count_from?: number;
                 /** @description Верхняя исключительная граница количества транскрибаций (строго меньше). Отсутствие параметра снимает ограничение. */
@@ -7006,6 +7168,7 @@ export interface operations {
                 transcription_id?: string;
                 file_id?: string;
                 search?: string;
+                /** @description Статус списка: no_speech — успешное распознавание без речи; completed — успешное распознавание с текстом. */
                 status?: string[];
                 scenario?: string[];
                 model?: string[];

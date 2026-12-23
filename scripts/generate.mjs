@@ -8,10 +8,18 @@ const METHODS = ["get", "post", "patch", "delete", "put", "head", "options", "tr
 const HEADER = "// Сгенерировано из опубликованной OpenAPI-спецификации. Обновляйте через npm run generate.\n";
 
 const operationsByRoute = JSON.parse(await readFile(new URL("./operation-names.json", import.meta.url), "utf8"));
-const response = await fetch(SPEC_URL, { signal: AbortSignal.timeout(30_000) });
-if (!response.ok) throw new Error(`Спецификация MindVoice недоступна: HTTP ${response.status}`);
-
-const schema = parse(await response.text());
+const args = process.argv.slice(2);
+if (args.length && (args.length !== 2 || args[0] !== "--spec")) throw new Error("Используйте --spec <путь к OpenAPI>.");
+const localSpec = args[1];
+let source;
+if (localSpec) {
+  source = await readFile(localSpec, "utf8");
+} else {
+  const response = await fetch(SPEC_URL, { signal: AbortSignal.timeout(30_000) });
+  if (!response.ok) throw new Error(`Спецификация MindVoice недоступна: HTTP ${response.status}`);
+  source = await response.text();
+}
+const schema = parse(source);
 if (!schema.openapi?.startsWith("3.1.") || !schema.paths) {
   throw new Error("Ожидалась спецификация OpenAPI 3.1 с маршрутами MindVoice");
 }
@@ -48,7 +56,7 @@ await Promise.all([
   writeFile(new URL("../src/schema.gen.ts", import.meta.url), HEADER + types),
   writeFile(new URL("../src/client.gen.ts", import.meta.url), HEADER + client),
 ]);
-console.log(`MindVoice: сгенерирован SDK из ${SPEC_URL}`);
+console.log(`MindVoice: сгенерирован SDK из ${localSpec ?? SPEC_URL}`);
 
 /** Назначает имена операциям и строит клиент по методам, параметрам и ответам OpenAPI. */
 function generateClient(paths, names) {

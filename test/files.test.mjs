@@ -14,6 +14,8 @@ const apiKey = "ws-sk-test";
 
 test("потоковая загрузка передаёт multipart, JSON-метаданные и явное false", { timeout: 6000 }, async () => {
   const description = "## Звонок\n- Обсудили доставку";
+  const metadata = { external_id: "call-123", nested: { value: null }, amount: -125.5, confirmed: false,
+    date: "2026-12-23T14:30:45+03:00", employee_id: "00017", text: "🧪".repeat(8193) };
   let releaseAudio;
   const firstChunkReceived = new Promise((resolve) => { releaseAudio = resolve; });
   let uploaded;
@@ -48,7 +50,7 @@ test("потоковая загрузка передаёт multipart, JSON-ме�
       recordedAt: new Date("2026-09-30T10:00:00Z"),
       retentionDays: 7,
       checkDuplicates: false,
-      metadata: { external_id: "call-123", nested: { value: null } },
+      metadata,
     }, { signal: AbortSignal.timeout(5000) });
     assert.equal(result.recording.id, "rec-1");
     assert.equal(uploaded.path, "/v1/workspaces/ws-1/recordings");
@@ -60,7 +62,7 @@ test("потоковая загрузка передаёт multipart, JSON-ме�
     assert.equal(file.name, "звонок.mp3");
     assert.equal(file.type, "audio/mpeg");
     assert.deepEqual(Buffer.from(await file.arrayBuffer()), Buffer.concat([Buffer.from("audio-start"), Buffer.from([0, 255, 10, 42])]));
-    assert.deepEqual(JSON.parse(form.get("metadata")), { external_id: "call-123", nested: { value: null } });
+    assert.deepEqual(JSON.parse(form.get("metadata")), metadata);
     assert.equal(form.get("description"), description);
     assert.equal(form.get("check_duplicates"), "false");
     assert.equal(form.get("recorded_at"), "2026-09-30T10:00:00.000Z");
