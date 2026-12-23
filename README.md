@@ -73,6 +73,10 @@ async function uploadMP3(client, workspaceId, path) {
 
 В `uploadRecording` можно также передать `recordedAt` (`Date` или строку RFC 3339), `retentionDays` и `checkDuplicates`. Ключи верхнего уровня `metadata` должны соответствовать `[a-z0-9_]{1,64}`.
 
+Типы meta полей задаются администратором Workspace и проверяются сервером при загрузке, импорте и PATCH. SDK передает исходные JSON-значения без преобразования. Для `text` и необъявленных полей строка верхнего уровня ограничена 8192 Unicode-символами; остальные JSON-значения допустимы. `integer` принимает целые числа, `number` и `currency` — конечные числа (в том числе отрицательные), `boolean` — только JSON `true` или `false`. `date` принимает строку ISO 8601 (часовой пояс необязателен), `url` — абсолютную ссылку HTTP(S). `employee_name` и `participant_name` принимают непустые строки, `employee_id` и `participant_id` — непустые строки или целые числа. Для всех типов, кроме `text`, `null` недопустим.
+
+HTTP `422` (`validation_error`) содержит символьный код в `error.details.field`; для ошибки типа указан `field_type`, для превышения лимита текста — `max_length: 8192`. При PATCH передавайте полный итоговый объект метаданных: неизмененные старые значения допускаются даже после изменения типа или лимита, отсутствующие поля удаляются. SDK не ограничивает значения без знания настроек Workspace. [Типы значений и примеры ошибок](https://developer.mindvoice.pro/docs/guides/upload-and-results/#metadata-value-types).
+
 Для файла по прямой ссылке используйте `importRecording`. MindVoice должен иметь возможность прочитать файл по этой ссылке.
 
 ```js
@@ -218,7 +222,7 @@ npm run typecheck
 npm test
 ```
 
-`npm run generate` загружает опубликованный OpenAPI в память и обновляет `src/schema.gen.ts` и `src/client.gen.ts`. Карта `scripts/operation-names.json` закрепляет имена методов по аналогии с Go SDK. При изменении опубликованного API проверьте изменения типов и маршрутов после генерации. Сборка и тесты используют сгенерированные файлы из репозитория. [Опубликованная спецификация OpenAPI](https://developer.mindvoice.pro/openapi.yaml)
+`npm run generate` загружает опубликованный OpenAPI в память и обновляет `src/schema.gen.ts` и `src/client.gen.ts`. Для проверки будущей спецификации используйте `npm run generate -- --spec /path/to/openapi.yaml`. Карта `scripts/operation-names.json` закрепляет имена методов по аналогии с Go SDK. При изменении опубликованного API проверьте изменения типов и маршрутов после генерации. Сборка и тесты используют сгенерированные файлы из репозитория. [Опубликованная спецификация OpenAPI](https://developer.mindvoice.pro/openapi.yaml)
 
 ## Выпуск версии
 

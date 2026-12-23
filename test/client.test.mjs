@@ -122,6 +122,21 @@ test("HTTPError возвращает поля API и заголовки, а дл
   await assert.rejects(client.getWorkspaceOverview("ws-1"), { name: "HTTPError", statusCode: 502, code: undefined });
 });
 
+test("передает исходные метаданные PATCH и ошибку настроенного типа", async () => {
+  const metadata = { amount: "-125.5", confirmed: false, note: "я".repeat(8193) };
+  const details = { field: "amount", field_type: "currency" };
+  const client = new MindVoiceClient(apiKey, {
+    async fetch(_url, init) {
+      assert.equal(init.method, "PATCH");
+      assert.deepEqual(JSON.parse(init.body), { metadata, update_mask: "metadata" });
+      return Response.json({ error: { code: "validation_error", message: "Проверьте тип", violations: [], details } }, { status: 422 });
+    },
+  });
+  await assert.rejects(client.updateRecording("ws-1", "rec-1", { metadata, update_mask: "metadata" }), {
+    name: "HTTPError", code: "validation_error", statusCode: 422, details,
+  });
+});
+
 test("ограничивает чтение большого тела HTTP-ошибки", async () => {
   let cancelled = false;
   const body = new ReadableStream({
